@@ -160,3 +160,8 @@ docker compose logs -f --tail 50
 | [SearXNG](https://github.com/searxng/searxng) | AGPL-3.0 | 元搜索（网页兜底） |
 
 同为开源项目，如果你要二次分发或改造它们，请遵守各自的许可协议（AGPL 项目修改后需同样开源）。
+
+## 福利活动
+
+- **硅基流动 SiliconFlow**：新用户注册实名共得¥32代金券（认证专享礼¥16活动中心手动领取+邀请券¥16自动到账），活动至2026-12-31，PC端实名。[注册链接（含邀请链接）](https://cloud.siliconflow.cn/i/R9ROBqfm)
+
