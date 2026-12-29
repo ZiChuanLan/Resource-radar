@@ -94,8 +94,9 @@ export function ModalHost({ controller }: { controller: FeedController }) {
           adminReady={adminReady}
           onGoAdmin={openAdminSection}
           initialHash={authHash}
-          onClose={() => setAuthOpen(false)}
+          onClose={() => { setAuthHash(null); setAuthOpen(false); }}
           onDone={() => {
+            setAuthHash(null);
             setAuthOpen(false);
             boot.reload();
             setTimeout(() => {

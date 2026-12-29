@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AlertTriangle, Github, KeyRound, Loader2, LogIn, ShieldCheck, Ticket, X } from "lucide-react";
 import type { Bootstrap } from "../lib/session.ts";
 import { t } from "../lib/i18n.ts";
+import { REPO_URL } from "../lib/shellConstants.ts";
 import { Dialog } from "./Dialog.tsx";
 
 export const HASH_MESSAGES: Record<string, string> = {
@@ -13,6 +14,8 @@ export const HASH_MESSAGES: Record<string, string> = {
   "login-silenced": t("该 LINUX DO 账号处于禁言状态，暂时无法登录"),
   "login-trust": t("信任等级不足，站点设置了登录门槛"),
   "login-banned": t("该账号已被站点停用"),
+  "login-github-star-required": t("请先给项目点个 Star 再登录"),
+  "login-github-star-check-failed": t("暂时无法确认 GitHub Star 状态，请稍后重试"),
   "register-closed": t("站点当前已停止新用户注册（老用户仍可正常登录）"),
   "quota-full": t("站点注册名额已满，暂时停止新用户注册（老用户仍可正常登录）"),
   "invite-invalid": t("邀请码无效或已用完"),
@@ -129,6 +132,9 @@ export function AuthModal({
   };
 
   const loginDisabled = !boot.loginEnabled;
+  // Star 门禁失败（未 Star / 检测失败）时在错误条里直接给项目链接
+  const starHint =
+    error === HASH_MESSAGES["login-github-star-required"] || error === HASH_MESSAGES["login-github-star-check-failed"];
 
   return (
     <Dialog label={loginDisabled ? t("当前未开启个人账号登录") : inviteMode ? t("输入邀请码完成注册") : t("登录资源雷达")} onClose={onClose} className="max-w-[420px]">
@@ -160,7 +166,17 @@ export function AuthModal({
           {error && (
             <div role="alert" className="flex items-start gap-2 rounded-md border border-alert-border bg-alert-subtle px-3 py-2 text-[12px] text-alert">
               <AlertTriangle size={13} className="mt-0.5 shrink-0" />
-              <span>{error}</span>
+              <span>
+                {error}
+                {starHint && (
+                  <>
+                    {" "}
+                    <a href={REPO_URL} target="_blank" rel="noreferrer" className="font-medium underline underline-offset-2">
+                      {t("去 Star 项目")}
+                    </a>
+                  </>
+                )}
+              </span>
             </div>
           )}
 

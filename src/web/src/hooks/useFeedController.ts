@@ -20,6 +20,7 @@ import { guestAddBlock, guestBatch, guestBlocks, guestPatch, importGuestToAccoun
 import { closedCount, guestIdsParam, guestVisibleTotal, staleHiddenIds } from "../lib/guestFilter.ts";
 import { shouldShowLoginWall } from "../lib/loginWall.ts";
 import { tourSteps, type TourCloseReason } from "../lib/tour.ts";
+import { nextLoginAnnouncement, readLoginAnnouncedUserId, writeLoginAnnouncedUserId } from "../lib/loginAnnouncement.ts";
 import { DEFAULT_CHANNELS, FIXED_VIEW_KEYS, KIND_LABEL, KIND_ORDER, OBTAIN_HINT, OBTAIN_LABEL, SOURCE_GROUPS, categoriesForPreset, categoryLabelForPreset, formatInterval, groupOfSource, visibleChannels, type ChannelConfig, type ChannelLoadStatus } from "../lib/sources.ts";
 import type { CommandItem } from "../components/CommandPalette.tsx";
 import type { FilterKey } from "../components/ActiveFilters.tsx";
@@ -248,7 +249,11 @@ export function useFeedController() {
   const guestHidden = bootData?.guestHiddenCategories ?? [];
   const [authOpen, setAuthOpen] = useState(false);
   const [authHash, setAuthHash] = useState<string | null>(null);
+  // 回跳错误 hash 记在 ref 里：首屏身份/频道就绪触发的 closeOverlays() 不能把这条提示关掉
+  const authHashRef = useRef<string | null>(null);
   const [welcomeOpen, setWelcomeOpen] = useState(false);
+  // 登录公告单独一份 state：登录会让身份切换触发的 closeOverlays() 清掉普通浮层，不能把登录公告一起清掉
+  const [loginAnnounceOpen, setLoginAnnounceOpen] = useState(false);
   const [rssOpen, setRssOpen] = useState(false);
   /** 首次部署的聚光灯导览（独立于入站公告，见 lib/tour.ts） */
   const [tourOpen, setTourOpen] = useState(false);
@@ -279,18 +284,43 @@ export function useFeedController() {
   }, []);
 
 
-  // OAuth 回跳带 #invite-required / #login-* 时自动开登录弹窗并显示对应错误
+  // OAuth 回跳带 #invite-required / #login-* 时自动开登录弹窗并显示对应错误。
+  // 记进 ref 是为了让身份/频道就绪后的 closeOverlays() 别把这条错误提示顺手关掉
   useEffect(() => {
     const h = location.hash.replace("#", "");
     if (!h) return;
     if (h === "invite-required" || h.startsWith("login-") || h.startsWith("register-") || h === "invite-invalid" || h === "quota-full") {
+      authHashRef.current = h;
       setAuthHash(h);
       setAuthOpen(true);
     }
   }, []);
 
+  const clearAuthHash = useCallback((next: string | null = null) => {
+    authHashRef.current = next;
+    setAuthHash(next);
+  }, []);
+  // 每次登录弹一次入站公告（仅公开站，站长在公告面板开启）：游客不弹，刷新同用户不重弹
+  const loginAnnouncedFor = useRef<number | null | undefined>(undefined);
+  useEffect(() => {
+    if (!bootData) return;
+    const userId = bootData.user?.id ?? null;
+    if (loginAnnouncedFor.current === userId) return;
+    loginAnnouncedFor.current = userId;
+    if (userId === null) setLoginAnnounceOpen(false);
+    const storage = typeof localStorage === "undefined" ? null : localStorage;
+    const next = nextLoginAnnouncement({
+      enabled: isPublicSite && bootData.onboarding?.enabled !== false && bootData.onboarding?.showOnEveryLogin === true,
+      userId,
+      lastAnnouncedUserId: readLoginAnnouncedUserId(storage),
+    });
+    writeLoginAnnouncedUserId(storage, next.lastAnnouncedUserId);
+    if (next.show) setLoginAnnounceOpen(true);
+  }, [bootData, isPublicSite]);
+
   const closeWelcome = useCallback(() => {
     setWelcomeOpen(false);
+    setLoginAnnounceOpen(false);
   }, []);
 
   const closeTour = useCallback((_reason: TourCloseReason) => {
@@ -613,7 +643,7 @@ export function useFeedController() {
     overlayEpoch.current += 1;
     setDetail(null); setQuickBlock(null); setCmdOpen(false); setShortcutsOpen(false); setRelatedOpen(null); setRelatedMap({});
     setPushPreview(null); setBlockedPreview(null); setCatOpen(false); setFrictionOpen(false); setMobileFilterBar(false);
-    setAuthOpen(false); setRssOpen(false); setWelcomeOpen(false); setPrefsOpen(false); setSourceDrawerOpen(false); setDetailError(null); setDetailLoading(false);
+    if (!authHashRef.current) setAuthOpen(false); setRssOpen(false); setWelcomeOpen(false); setPrefsOpen(false); setSourceDrawerOpen(false); setDetailError(null); setDetailLoading(false);
   }, []);
 
   // 网页端视口曝光上报（IntersectionObserver）：
@@ -1514,8 +1544,8 @@ export function useFeedController() {
     authOpen,
     setAuthOpen,
     authHash,
-    setAuthHash,
-    welcomeOpen,
+    setAuthHash: clearAuthHash,
+    welcomeOpen: welcomeOpen || loginAnnounceOpen,
     setWelcomeOpen,
     rssOpen,
     setRssOpen,

@@ -3,6 +3,7 @@ import { AlertTriangle, Github, KeyRound, Loader2, Lock, LogIn, ShieldCheck, Tic
 import type { Bootstrap } from "../lib/session.ts";
 import { t } from "../lib/i18n.ts";
 import { HASH_MESSAGES } from "./AuthModal.tsx";
+import { REPO_URL } from "../lib/shellConstants.ts";
 
 /**
  * 登录墙首屏（LOGIN_REQUIRED=1 且未登录）。
@@ -29,6 +30,8 @@ export function LoginWall({
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(initialHash ? (HASH_MESSAGES[initialHash] ?? null) : null);
+  const starHint =
+    error === HASH_MESSAGES["login-github-star-required"] || error === HASH_MESSAGES["login-github-star-check-failed"];
 
   const startLogin = (provider: "linuxdo" | "github" = "linuxdo") => {
     const code = invite.trim();
@@ -129,7 +132,17 @@ export function LoginWall({
           {error && (
             <div role="alert" className="flex items-start gap-2 rounded-md border border-alert-border bg-alert-subtle px-3 py-2 text-[12px] text-alert">
               <AlertTriangle size={13} className="mt-0.5 shrink-0" />
-              <span>{error}</span>
+              <span>
+                {error}
+                {starHint && (
+                  <>
+                    {" "}
+                    <a href={REPO_URL} target="_blank" rel="noreferrer" className="font-medium underline underline-offset-2">
+                      {t("去 Star 项目")}
+                    </a>
+                  </>
+                )}
+              </span>
             </div>
           )}
 

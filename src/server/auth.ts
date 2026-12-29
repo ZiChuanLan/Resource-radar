@@ -11,6 +11,7 @@ import {
   siteMode,
 } from "./config.ts";
 import { createHttp } from "./http.ts";
+import { checkGithubStar } from "./github-star.ts";
 import { randomToken, sha256Base64Url, sha256Hex, signToken, timingSafeEqualStr, verifySignedToken } from "./crypto.ts";
 import { adminHostAllowed, clientAddress, isSecureRequest, limitClientAction, limitUserAction } from "./security.ts";
 import { burnPasswordCheck, clearPasswordFailures, hashPassword, passwordFailureRoom, passwordLockRemaining, registerPasswordFailure, validatePassword, verifyPassword } from "./password.ts";
@@ -652,6 +653,7 @@ function finishLogin(c: Context, profile: LinuxdoProfile, options: LoginFinishOp
 
     try {
       const http = oauthHttp(config.githubProxy);
+      // 每次登录现查，不缓存 star 状态
       const tokenJson = await http.json<{ access_token?: string; error_description?: string }>(config.githubTokenUrl, {
         method: "POST",
         headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
@@ -665,6 +667,18 @@ function finishLogin(c: Context, profile: LinuxdoProfile, options: LoginFinishOp
       const tokenData = tokenJson.data;
       const accessToken = tokenData.access_token ?? "";
       if (!accessToken) throw new Error(tokenData.error_description ?? "GitHub 未返回 access_token");
+
+      // 公开站可选 Star 门禁：在建号/发会话前检查，自部署与开关关闭时直接跳过
+      const star = await checkGithubStar(http, accessToken, {
+        isPublicSite,
+        required: config.githubStarRequired,
+        repo: config.githubStarRepo,
+      });
+      if (star === "required") return loginFailure(c, app, "login-github-star-required");
+      if (star === "error") {
+        console.error("[auth] GitHub Star 状态检测失败，按 fail-close 拒绝登录");
+        return loginFailure(c, app, "login-github-star-check-failed");
+      }
 
       const userRes = await http.json<{ id?: number; login?: string; name?: string | null; avatar_url?: string | null }>(config.githubUserUrl, {
         headers: { authorization: `Bearer ${accessToken}`, accept: "application/vnd.github+json", "user-agent": "freebie-radar" },

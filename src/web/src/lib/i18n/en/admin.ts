@@ -199,8 +199,8 @@ export const EN_ADMIN: Record<string, string> = {
   "解封": "Unban",
   "封禁": "Ban",
   "入站公告与新手引导": "Inbound announcement & first-run tour",
-  "公告按版本提示一次，不阻断浏览；聚光灯导览会带新访客走一遍主要入口。两者各自有版本号，改版本号后所有人下次进站重看一次。":
-    "The announcement shows once per version and never blocks browsing; the spotlight tour walks new visitors through the main entry points. Each has its own version — bumping it makes everyone see it once again.",
+  "公告不阻断浏览；勾选「每次登录时弹出公告」后，公开站用户每次登录弹一次（刷新不重弹）。聚光灯导览会带新访客走一遍主要入口；两者各自有版本号，改版本号后所有人下次进站重看一次。":
+    "Announcements never block browsing; with “Show the announcement on every sign-in” on, public-site users see it once per sign-in (not on refresh). The spotlight tour walks new visitors through the main entry points; each has its own version — bumping it makes everyone see it once again.",
   "启用新手导览": "Enable the first-run tour",
   "当前导览 v{n}": "Tour v{n}",
   "查看导览": "Preview the tour",
@@ -210,6 +210,8 @@ export const EN_ADMIN: Record<string, string> = {
   "标题": "Title",
   "正文": "Body",
   "启用公告": "Enable announcement",
+  "每次登录时弹出公告": "Show the announcement on every sign-in",
+  "开启后，公开站用户每次登录都会看到一次入站公告；刷新页面不会重复弹出": "When on, public-site users see the announcement once on every sign-in; refreshing the page does not show it again",
   "显示功能引导卡片": "Show feature guide cards",
   "当前版本 v{n}": "Current version v{n}",
   "保存并重新弹出": "Save and show again",
