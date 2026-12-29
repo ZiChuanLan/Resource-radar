@@ -39,6 +39,8 @@ export type Onboarding = {
   tourEnabled: boolean;
   /** 导览版本号：独立于公告版本，站长点「重置导览」时自增 */
   tourVersion: number;
+  /** 每次登录时弹一次入站公告（仅公开站生效；默认 false） */
+  showOnEveryLogin: boolean;
 };
 
 const DEFAULT_ONBOARDING_CONTENT = [
@@ -135,6 +137,7 @@ export function getOnboarding(): Onboarding {
     version: 1,
     tourEnabled: true,
     tourVersion: 1,
+    showOnEveryLogin: false,
   };
   if (!row) return base;
   try {
@@ -147,6 +150,7 @@ export function getOnboarding(): Onboarding {
       version: numOr(raw.version, base.version, 1, Number.MAX_SAFE_INTEGER),
       tourEnabled: typeof raw.tourEnabled === "boolean" ? raw.tourEnabled : base.tourEnabled,
       tourVersion: numOr(raw.tourVersion, base.tourVersion, 1, Number.MAX_SAFE_INTEGER),
+      showOnEveryLogin: typeof raw.showOnEveryLogin === "boolean" ? raw.showOnEveryLogin : base.showOnEveryLogin,
     };
   } catch {
     return base;
@@ -165,6 +169,7 @@ export function saveOnboarding(patch: Partial<Onboarding> & { bumpVersion?: bool
     tourEnabled: typeof patch.tourEnabled === "boolean" ? patch.tourEnabled : cur.tourEnabled,
     // 公告「重新提示」时导览也一起递增：两个引导是同一段入站体验，不能只重弹公告
     tourVersion: patch.bumpVersion || patch.bumpTourVersion ? cur.tourVersion + 1 : cur.tourVersion,
+    showOnEveryLogin: typeof patch.showOnEveryLogin === "boolean" ? patch.showOnEveryLogin : cur.showOnEveryLogin,
   };
   run(
     "INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",

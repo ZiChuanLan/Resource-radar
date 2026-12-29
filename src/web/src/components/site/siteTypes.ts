@@ -16,6 +16,7 @@ export type Onboarding = {
   version: number;
   tourEnabled?: boolean;
   tourVersion?: number;
+  showOnEveryLogin?: boolean;
 };
 
 export type Invite = {

@@ -40,7 +40,8 @@ export function SiteAnnouncementsTab({
         draft.content !== onboarding.content ||
         draft.enabled !== onboarding.enabled ||
         draft.showGuideCards !== onboarding.showGuideCards ||
-        (draft.tourEnabled !== false) !== (onboarding.tourEnabled !== false)),
+        (draft.tourEnabled !== false) !== (onboarding.tourEnabled !== false) ||
+        (draft.showOnEveryLogin === true) !== (onboarding.showOnEveryLogin === true)),
   );
 
   const commitSave = async () => {
@@ -53,6 +54,7 @@ export function SiteAnnouncementsTab({
         enabled: draft.enabled,
         showGuideCards: draft.showGuideCards,
         tourEnabled: draft.tourEnabled !== false,
+        showOnEveryLogin: draft.showOnEveryLogin === true,
       });
       if (saved) setDraft(saved);
     } finally {
@@ -74,7 +76,7 @@ export function SiteAnnouncementsTab({
           <Megaphone size={14} className="text-accent" /> {t("入站公告与新手引导")}
         </div>
         <p className="text-[12px] leading-relaxed text-ink-500">
-          {t("公告按版本提示一次，不阻断浏览；聚光灯导览会带新访客走一遍主要入口。两者各自有版本号，改版本号后所有人下次进站重看一次。")}
+          {t("公告不阻断浏览；勾选「每次登录时弹出公告」后，公开站用户每次登录弹一次（刷新不重弹）。聚光灯导览会带新访客走一遍主要入口；两者各自有版本号，改版本号后所有人下次进站重看一次。")}
         </p>
 
         {!draft ? (
@@ -108,6 +110,15 @@ export function SiteAnnouncementsTab({
                   className="h-3.5 w-3.5 accent-[var(--color-accent)]"
                 />
                 {t("启用公告")}
+              </label>
+              <label className="inline-flex items-center gap-1.5" title={t("开启后，公开站用户每次登录都会看到一次入站公告；刷新页面不会重复弹出")}>
+                <input
+                  type="checkbox"
+                  checked={draft.showOnEveryLogin === true}
+                  onChange={(e) => setDraft({ ...draft, showOnEveryLogin: e.target.checked })}
+                  className="h-3.5 w-3.5 accent-[var(--color-accent)]"
+                />
+                {t("每次登录时弹出公告")}
               </label>
               <label className="inline-flex items-center gap-1.5">
                 <input

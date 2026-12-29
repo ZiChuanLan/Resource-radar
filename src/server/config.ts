@@ -117,6 +117,9 @@ export const config = {
   githubAuthorizeUrl: str("GITHUB_AUTHORIZE_URL", "https://github.com/login/oauth/authorize"),
   githubTokenUrl: str("GITHUB_TOKEN_URL", "https://github.com/login/oauth/access_token"),
   githubUserUrl: str("GITHUB_USER_URL", "https://api.github.com/user"),
+  /** GitHub 登录 Star 门禁：仅 SITE_MODE=public 且显式开启时检查，自部署默认关闭 */
+  githubStarRequired: bool("GITHUB_STAR_REQUIRED", false),
+  githubStarRepo: str("GITHUB_STAR_REPO", "ZiChuanLan/Resource-radar"),
 
   /** Session / 临时令牌签名密钥；留空则首次启动随机生成并写入 settings 表 */
   sessionSecret: str("SESSION_SECRET"),

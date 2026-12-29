@@ -26,6 +26,8 @@ export type Onboarding = {
   tourEnabled?: boolean;
   /** 导览版本号（独立于公告版本） */
   tourVersion?: number;
+  /** 每次登录时弹一次公告（仅公开站） */
+  showOnEveryLogin?: boolean;
 };
 
 export type Bootstrap = {
